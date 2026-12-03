@@ -1,0 +1,50 @@
+-- HuffLabs RO attendance calendar (plain Lua). The server has one period per calendar month
+-- (db/import/attendance.yml, day N = N HuffLabs Coins), so the client shows the current month:
+-- the 1st to the last day, worked out from the PC's date with os.date (verified 2026-12-03).
+local function days_in(y, m)
+	if m == 2 then
+		return ((y % 4 == 0 and y % 100 ~= 0) or y % 400 == 0) and 29 or 28
+	end
+	return ({ 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 })[m]
+end
+
+local ok, t = pcall(os.date, "*t")
+if ok and type(t) == "table" then
+	local ym = t.year * 10000 + t.month * 100
+	Config = { StartDate = ym + 1, EndDate = ym + days_in(t.year, t.month) }
+else
+	Config = { StartDate = 20261201, EndDate = 20261231 } -- only if os.date is ever missing
+end
+
+Reward = {
+	{ 1, 2600000, 1 },
+	{ 2, 2600000, 2 },
+	{ 3, 2600000, 3 },
+	{ 4, 2600000, 4 },
+	{ 5, 2600000, 5 },
+	{ 6, 2600000, 6 },
+	{ 7, 2600000, 7 },
+	{ 8, 2600000, 8 },
+	{ 9, 2600000, 9 },
+	{ 10, 2600000, 10 },
+	{ 11, 2600000, 11 },
+	{ 12, 2600000, 12 },
+	{ 13, 2600000, 13 },
+	{ 14, 2600000, 14 },
+	{ 15, 2600000, 15 },
+	{ 16, 2600000, 16 },
+	{ 17, 2600000, 17 },
+	{ 18, 2600000, 18 },
+	{ 19, 2600000, 19 },
+	{ 20, 2600000, 20 },
+}
+
+main = function()
+	result, msg = InsertCheckAttendanceConfig(Config.EvendOnOff, Config.StartDate, Config.EndDate)
+	if not result then return false, msg end
+	for _, v in pairs(Reward) do
+		result, msg = InsertCheckAttendanceReward(v[1], v[2], v[3])
+		if not result then return false, msg end
+	end
+	return true, "success"
+end
