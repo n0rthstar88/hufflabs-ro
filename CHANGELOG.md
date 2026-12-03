@@ -4,6 +4,17 @@ Each version is tagged and has a [release](https://github.com/n0rthstar88/huffla
 with built tools. Every version passes the [tests](https://github.com/n0rthstar88/hufflabs-ro/actions/workflows/ci.yml)
 on fresh Linux and Windows machines first.
 
+## v1.5.1
+
+**The attendance window shows the right month.**
+
+- **Fix:** the client's stock `System/CheckAttendance.lub` holds one fixed period from long
+  ago, so the attendance window showed odd dates ("03/04 ~ 3/31") and a blank "Ends in". The
+  new `content/server-options/client/System/CheckAttendance.lub` is plain Lua that reads the
+  date with `os.date` and shows the current calendar month (leap years included), matching the
+  server's monthly periods from `gen-attendance.py`. It never needs a monthly update.
+- **Test:** `content/server-options/test-attendance-calendar.lua` runs the file with faked dates.
+
 ## v1.5.0
 
 **Seasonal town weather and an in-game GM panel.**
